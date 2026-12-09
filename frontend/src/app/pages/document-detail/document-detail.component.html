@@ -1,0 +1,83 @@
+<div class="page-header">
+  <h1>Document Details</h1>
+  <a class="btn btn-secondary" routerLink="/documents">Back to Documents</a>
+</div>
+
+@if (loading()) {
+  <div class="card state-box">Loading document details...</div>
+} @else if (loadError()) {
+  <div class="alert alert-error" role="alert">{{ loadError() }}</div>
+} @else if (document(); as doc) {
+  <div class="card detail-card">
+    @if (actionError()) {
+      <div class="alert alert-error" role="alert">{{ actionError() }}</div>
+    }
+
+    <div class="detail-top">
+      <div>
+        <h2 class="doc-title">{{ doc.name }}</h2>
+        <span class="badge">{{ doc.category.name }}</span>
+      </div>
+
+      <div class="actions-row">
+        @if (confirmDelete()) {
+          <span class="muted">Delete permanently?</span>
+          <button
+            type="button"
+            class="btn btn-danger"
+            [disabled]="deleting()"
+            (click)="confirmDeleteDocument()"
+          >
+            {{ deleting() ? 'Deleting...' : 'Confirm Delete' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="cancelDelete()">
+            Cancel
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="btn"
+            [disabled]="downloading()"
+            (click)="onDownload()"
+          >
+            {{ downloading() ? 'Downloading...' : 'Download' }}
+          </button>
+          <button type="button" class="btn btn-danger" (click)="requestDelete()">
+            Delete
+          </button>
+        }
+      </div>
+    </div>
+
+    <dl class="meta-grid">
+      <div>
+        <dt>Description</dt>
+        <dd>{{ doc.description || 'No description provided.' }}</dd>
+      </div>
+      <div>
+        <dt>Uploaded By</dt>
+        <dd>{{ doc.uploadedBy }}</dd>
+      </div>
+      <div>
+        <dt>Upload Date</dt>
+        <dd>{{ doc.uploadDate | date: 'medium' }}</dd>
+      </div>
+      <div>
+        <dt>Original Filename</dt>
+        <dd>{{ doc.originalName }}</dd>
+      </div>
+      <div>
+        <dt>File Type</dt>
+        <dd>{{ doc.extension.toUpperCase() }} ({{ doc.mimeType }})</dd>
+      </div>
+      <div>
+        <dt>File Size</dt>
+        <dd>{{ doc.size | fileSize }} ({{ doc.size }} bytes)</dd>
+      </div>
+      <div class="span-full">
+        <dt>SHA-256</dt>
+        <dd><code>{{ doc.sha256 }}</code></dd>
+      </div>
+    </dl>
+  </div>
+}

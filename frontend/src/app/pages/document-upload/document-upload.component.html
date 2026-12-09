@@ -1,0 +1,131 @@
+<div class="page-header">
+  <h1>Upload Document</h1>
+  <a class="btn btn-secondary" routerLink="/documents">Back to Documents</a>
+</div>
+
+@if (loadingCategories()) {
+  <div class="card state-box">Loading categories...</div>
+} @else if (categoryLoadError()) {
+  <div class="alert alert-error">
+    {{ categoryLoadError() }}
+    <button type="button" class="btn btn-sm btn-secondary" (click)="loadCategories()">
+      Retry
+    </button>
+  </div>
+} @else if (categories().length === 0) {
+  <div class="card state-box">
+    <p>No categories exist yet. Create a category before uploading a document.</p>
+    <a class="btn" routerLink="/categories">Go to Categories</a>
+  </div>
+} @else {
+  <div class="card upload-card">
+    @if (uploadedDocument(); as doc) {
+      <div class="alert alert-success" role="status">
+        Document <strong>"{{ doc.name }}"</strong> uploaded successfully.
+        <div class="actions-row success-links">
+          <a class="btn btn-sm" [routerLink]="['/documents', doc._id]">View Details</a>
+          <a class="btn btn-sm btn-secondary" routerLink="/documents">View Documents</a>
+        </div>
+      </div>
+    }
+
+    @if (submitError()) {
+      <div class="alert alert-error" role="alert">
+        {{ submitError() }}
+      </div>
+    }
+
+    <form [formGroup]="uploadForm" (ngSubmit)="onSubmit(fileInput)" novalidate>
+      <div class="form-group">
+        <label for="doc-name">Document Name *</label>
+        <input
+          id="doc-name"
+          type="text"
+          class="form-control"
+          formControlName="name"
+          placeholder="e.g. Q4 Vendor Contract"
+        />
+        @if (uploadForm.controls.name.touched && uploadForm.controls.name.errors) {
+          <div class="field-error">
+            @if (uploadForm.controls.name.errors['requiredTrimmed']) {
+              Document name is required.
+            } @else if (uploadForm.controls.name.errors['maxlength']) {
+              Document name must be at most 150 characters.
+            }
+          </div>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="doc-category">Category *</label>
+        <select id="doc-category" class="form-control" formControlName="categoryId">
+          <option value="">-- Select a category --</option>
+          @for (cat of categories(); track cat._id) {
+            <option [value]="cat._id">{{ cat.name }}</option>
+          }
+        </select>
+        @if (uploadForm.controls.categoryId.touched && uploadForm.controls.categoryId.errors) {
+          <div class="field-error">Please select a category.</div>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="doc-uploaded-by">Uploaded By *</label>
+        <input
+          id="doc-uploaded-by"
+          type="text"
+          class="form-control"
+          formControlName="uploadedBy"
+          placeholder="e.g. Alice Johnson"
+        />
+        @if (uploadForm.controls.uploadedBy.touched && uploadForm.controls.uploadedBy.errors) {
+          <div class="field-error">
+            @if (uploadForm.controls.uploadedBy.errors['requiredTrimmed']) {
+              Uploaded by is required.
+            } @else if (uploadForm.controls.uploadedBy.errors['maxlength']) {
+              Uploaded by must be at most 100 characters.
+            }
+          </div>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="doc-description">Description</label>
+        <textarea
+          id="doc-description"
+          rows="3"
+          class="form-control"
+          formControlName="description"
+          placeholder="Optional short notes about this document"
+        ></textarea>
+        @if (uploadForm.controls.description.touched && uploadForm.controls.description.errors?.['maxlength']) {
+          <div class="field-error">Description must be at most 1000 characters.</div>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="doc-file">File * (PDF, DOC/DOCX, XLS/XLSX, PNG/JPG — max 10 MB)</label>
+        <input
+          #fileInput
+          id="doc-file"
+          type="file"
+          class="form-control"
+          [accept]="allowedAccept"
+          (change)="onFileSelected($event)"
+        />
+        @if (selectedFile(); as file) {
+          <div class="muted file-meta">
+            Selected: {{ file.name }} ({{ file.size | fileSize }})
+          </div>
+        }
+        @if (fileTouched() && fileError()) {
+          <div class="field-error">{{ fileError() }}</div>
+        }
+      </div>
+
+      <button type="submit" class="btn" [disabled]="submitting()">
+        {{ submitting() ? 'Uploading...' : 'Upload Document' }}
+      </button>
+    </form>
+  </div>
+}

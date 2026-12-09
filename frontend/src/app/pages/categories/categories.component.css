@@ -1,0 +1,33 @@
+.add-category-card {
+  margin-bottom: 1rem;
+}
+
+.add-category-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-end;
+}
+
+.add-input-wrap {
+  flex: 1 1 260px;
+}
+
+.add-input-wrap label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+  color: #243b53;
+}
+
+.edit-input {
+  max-width: 280px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}

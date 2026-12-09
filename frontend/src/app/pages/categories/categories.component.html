@@ -1,0 +1,116 @@
+<div class="page-header">
+  <h1>Categories</h1>
+</div>
+
+<div class="card add-category-card">
+  <form class="add-category-form" (ngSubmit)="onAddCategory()">
+    <div class="add-input-wrap">
+      <label for="new-category-name">New Category Name</label>
+      <input
+        id="new-category-name"
+        name="newCategoryName"
+        type="text"
+        class="form-control"
+        [ngModel]="newName()"
+        (ngModelChange)="newName.set($event)"
+        placeholder="e.g. Legal"
+      />
+    </div>
+    <button type="submit" class="btn" [disabled]="creating()">
+      {{ creating() ? 'Adding...' : 'Add Category' }}
+    </button>
+  </form>
+</div>
+
+@if (actionError()) {
+  <div class="alert alert-error" role="alert">{{ actionError() }}</div>
+}
+
+@if (actionSuccess()) {
+  <div class="alert alert-success" role="status">{{ actionSuccess() }}</div>
+}
+
+@if (loading()) {
+  <div class="card state-box">Loading categories...</div>
+} @else if (loadError()) {
+  <div class="alert alert-error" role="alert">
+    {{ loadError() }}
+    <button type="button" class="btn btn-sm btn-secondary" (click)="loadCategories()">
+      Retry
+    </button>
+  </div>
+} @else if (categories().length === 0) {
+  <div class="card state-box">No categories found. Add one above to get started.</div>
+} @else {
+  <div class="card table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (cat of categories(); track cat._id) {
+          <tr>
+            <td>
+              @if (editingId() === cat._id) {
+                <label class="sr-only" [for]="'edit-cat-' + cat._id">Edit category name</label>
+                <input
+                  [id]="'edit-cat-' + cat._id"
+                  type="text"
+                  class="form-control edit-input"
+                  [ngModel]="editingName()"
+                  (ngModelChange)="editingName.set($event)"
+                />
+              } @else {
+                <strong>{{ cat.name }}</strong>
+              }
+            </td>
+            <td>
+              <div class="actions-row">
+                @if (editingId() === cat._id) {
+                  <button
+                    type="button"
+                    class="btn btn-sm"
+                    [disabled]="savingEdit()"
+                    (click)="saveEdit(cat._id)"
+                  >
+                    {{ savingEdit() ? 'Saving...' : 'Save' }}
+                  </button>
+                  <button type="button" class="btn btn-sm btn-secondary" (click)="cancelEdit()">
+                    Cancel
+                  </button>
+                } @else if (confirmDeleteId() === cat._id) {
+                  <span class="muted">Delete "{{ cat.name }}"?</span>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-danger"
+                    [disabled]="deletingId() === cat._id"
+                    (click)="confirmDelete(cat)"
+                  >
+                    {{ deletingId() === cat._id ? 'Deleting...' : 'Confirm Delete' }}
+                  </button>
+                  <button type="button" class="btn btn-sm btn-secondary" (click)="cancelDelete()">
+                    Cancel
+                  </button>
+                } @else {
+                  <button type="button" class="btn btn-sm btn-secondary" (click)="startEdit(cat)">
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-danger"
+                    (click)="requestDelete(cat._id)"
+                  >
+                    Delete
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

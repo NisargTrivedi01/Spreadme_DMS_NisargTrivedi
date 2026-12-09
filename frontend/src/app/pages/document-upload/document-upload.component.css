@@ -1,0 +1,12 @@
+.upload-card {
+  max-width: 680px;
+}
+
+.file-meta {
+  margin-top: 0.35rem;
+  font-size: 0.875rem;
+}
+
+.success-links {
+  margin-top: 0.6rem;
+}

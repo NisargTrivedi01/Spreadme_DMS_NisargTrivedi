@@ -1,0 +1,59 @@
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.stat-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #52606d;
+}
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #16324f;
+  line-height: 1.15;
+}
+
+.stat-hint {
+  font-size: 0.8rem;
+}
+
+.recent-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.recent-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: #16324f;
+}
+
+.doc-link {
+  font-weight: 600;
+  color: #16324f;
+  text-decoration: none;
+}
+
+.doc-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 720px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}

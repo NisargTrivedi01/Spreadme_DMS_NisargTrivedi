@@ -1,0 +1,184 @@
+<div class="page-header">
+  <h1>Documents</h1>
+  <a class="btn" routerLink="/upload">Upload Document</a>
+</div>
+
+<div class="card filters-card">
+  <div class="filters-grid">
+    <div class="filter-field search-field">
+      <label for="doc-search">Search</label>
+      <input
+        id="doc-search"
+        type="search"
+        class="form-control"
+        [ngModel]="search()"
+        (ngModelChange)="onSearchInput($event)"
+        placeholder="Search by name, description, or filename..."
+      />
+    </div>
+
+    <div class="filter-field">
+      <label for="doc-category-filter">Category</label>
+      <select
+        id="doc-category-filter"
+        class="form-control"
+        [ngModel]="selectedCategory()"
+        (ngModelChange)="onCategoryChange($event)"
+      >
+        <option value="">All categories</option>
+        @for (cat of categories(); track cat._id) {
+          <option [value]="cat._id">{{ cat.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label for="doc-sort">Sort by Upload Date</label>
+      <select
+        id="doc-sort"
+        class="form-control"
+        [ngModel]="sortOrder()"
+        (ngModelChange)="onSortChange($event)"
+      >
+        <option value="desc">Newest first</option>
+        <option value="asc">Oldest first</option>
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label for="doc-limit">Per Page</label>
+      <select
+        id="doc-limit"
+        class="form-control"
+        [ngModel]="limit()"
+        (ngModelChange)="onLimitChange($event)"
+      >
+        <option [ngValue]="5">5</option>
+        <option [ngValue]="10">10</option>
+        <option [ngValue]="20">20</option>
+        <option [ngValue]="50">50</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+@if (actionMessage()) {
+  <div class="alert alert-success" role="status">{{ actionMessage() }}</div>
+}
+
+@if (error()) {
+  <div class="alert alert-error" role="alert">
+    {{ error() }}
+    <button type="button" class="btn btn-sm btn-secondary" (click)="loadDocuments()">
+      Retry
+    </button>
+  </div>
+}
+
+@if (loading()) {
+  <div class="card state-box">Loading documents...</div>
+} @else if (documents().length === 0) {
+  <div class="card state-box">
+    @if (hasActiveFilters()) {
+      <p>No documents match your search or category filter.</p>
+      <button type="button" class="btn btn-secondary" (click)="clearFilters()">
+        Clear Filters
+      </button>
+    } @else {
+      <p>No documents have been uploaded yet.</p>
+      <a class="btn" routerLink="/upload">Upload your first document</a>
+    }
+  </div>
+} @else {
+  <div class="card table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Category</th>
+          <th>File</th>
+          <th>Size</th>
+          <th>Uploaded By</th>
+          <th>Upload Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (doc of documents(); track doc._id) {
+          <tr>
+            <td>
+              <a class="doc-link" [routerLink]="['/documents', doc._id]">{{ doc.name }}</a>
+            </td>
+            <td>
+              <span class="badge">{{ doc.category.name }}</span>
+            </td>
+            <td class="muted">{{ doc.originalName }}</td>
+            <td>{{ doc.size | fileSize }}</td>
+            <td>{{ doc.uploadedBy }}</td>
+            <td>{{ doc.uploadDate | date: 'mediumDate' }}</td>
+            <td>
+              <div class="actions-row">
+                @if (confirmDeleteId() === doc._id) {
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-danger"
+                    [disabled]="deletingId() === doc._id"
+                    (click)="confirmDelete(doc)"
+                  >
+                    {{ deletingId() === doc._id ? 'Deleting...' : 'Confirm Delete' }}
+                  </button>
+                  <button type="button" class="btn btn-sm btn-secondary" (click)="cancelDelete()">
+                    Cancel
+                  </button>
+                } @else {
+                  <a class="btn btn-sm btn-secondary" [routerLink]="['/documents', doc._id]">
+                    Details
+                  </a>
+                  <button
+                    type="button"
+                    class="btn btn-sm"
+                    [disabled]="downloadingId() === doc._id"
+                    (click)="onDownload(doc)"
+                  >
+                    {{ downloadingId() === doc._id ? 'Downloading...' : 'Download' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-danger"
+                    (click)="requestDelete(doc._id)"
+                  >
+                    Delete
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination-bar">
+    <span class="muted">
+      Showing page {{ page() }} of {{ totalPages() }} ({{ total() }} total)
+    </span>
+    <div class="actions-row">
+      <button
+        type="button"
+        class="btn btn-sm btn-secondary"
+        [disabled]="page() <= 1"
+        (click)="goToPage(page() - 1)"
+      >
+        Previous
+      </button>
+      <button
+        type="button"
+        class="btn btn-sm btn-secondary"
+        [disabled]="page() >= totalPages()"
+        (click)="goToPage(page() + 1)"
+      >
+        Next
+      </button>
+    </div>
+  </div>
+}
